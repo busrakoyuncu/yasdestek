@@ -34,9 +34,11 @@ Rules:
 - App areas (`/app`, `/psychologist`, `/admin`): night by default, so the forest's mood carries into the app; the user menu offers light and "follow device" (`prefers-color-scheme`) as well, and the choice is kept per user in the browser.
 - Controls in the app shell (language, account, menu) are quiet text buttons: no outline, no gold, a soft `foreground/5` fill on hover. The active menu item is a soft `foreground/7` fill, not an outlined pill. The forest's firelight stays on the app wordmark at night.
 - **Gold means attention.** In the app, `secondary-accent` marks only what needs someone: unread message counts, the dot on the phone menu button, a draft waiting to be finished. Not outlines, menu text or decoration.
-- **Rows, not boxes.** Lists (modules, people) are rows split by 1px `border` lines; a filled box is kept for something that stands apart, such as an item waiting for the counselor's action. Pills are for buttons and count badges only.
+- **Rows, not boxes.** Lists (modules, forums, people) are rows split by 1px `border` lines; a filled box is kept for something that stands apart, such as an item waiting for the counselor's action. Pills are for buttons and count badges only.
 - **Tables only for real rows and columns.** Analitik is the one table: per group, people down the side and the group's modules (M1, M2...) across the top. Its marks carry the state by shape, not only colour: filled for shared, a ring for a draft, dashed for not started. On a wide screen the columns have a fixed width, so M1 sits in the same place in every table.
 - **List and detail.** Gelen Kutusu, Gruplar and Modüller show a list on the left and the chosen item beside it on a wide screen; on a phone the list comes first and the item opens as its own screen with a back link. Each item has its own address (`/psychologist/groups/:groupId`, `.../modules/:moduleId`), so it can be linked and the back button works.
+- **Like a desk.** The participant's module page and the forum share one grid: on a wide screen the brief (title, a short lead, the numbered questions) stays in view on the left while the writing or the posts scroll on the right. On a phone the brief comes first and its questions fold into one quiet "Yönlendirici sorular" line.
+- **Comment fields wait behind a button.** Under each forum post is a quiet "Yorum yaz" ("İlk yorumu yazın" when there are no comments yet), so a forum of several posts is not a stack of empty boxes. The field opens with the cursor already in it and folds away after sending. A counselor writes no comments and gets a quiet "Kaldır" on each one instead.
 - **Long forms live on the page, not in a dialog.** A module's texts and questions are edited in the detail area beside the list, at their own address (`.../modules/:moduleId/edit`, `.../modules/new`); a question field starts one line tall and grows with its text. Dialogs are kept for short things: a name, or a question that needs a yes.
 - **Show content the way its reader meets it.** The module view on Modüller follows the participant's module page: the description, then the module's rules, then the numbered questions. Where a module comes from ("Temel", "Genel", "Kendi modülüm") is plain text under the title, not a coloured pill.
 - **Quiet row actions, ask before taking away.** Adding is a quiet "+" text button that opens its picker only when clicked. Actions on a row ("Çıkar", "Kaldır") are quiet text that shows when the row is pointed at or focused, and always on a touch screen; rarer actions (rename, delete) sit in a "..." menu. Anything that takes something away from people asks first, and the dialog says what is kept (their writing, the forum).
@@ -45,6 +47,7 @@ Rules:
 - **The forest inside the app:** the participant home opens with a band of the welcome page's forest, fading into the page (full at night, 70% by day).
 - The public forest pages (welcome at `/`, login) are **always night**: the page root carries the `dark` class, so they use the dark token set whatever the device prefers. Anything rendered in a portal (menus, dialogs, toasts) opened from these pages gets the `dark` class passed to it, because portals mount outside the page root.
 - The browser and installed-app top bar (`<meta name="theme-color">`) matches the page background: night navy `#0B1530` by default and on the forest pages, cream `#F3F2EC` while an app area is in light mode. `lib/theme.ts` switches it with the theme.
+- Native controls follow the theme too: `:root` sets `color-scheme: light` and `.dark` sets `color-scheme: dark`, so the audio player, checkboxes, scrollbars and textarea handles are dark at night and light by day.
 - Both themes are first-class: every screen is checked in both before shipping.
 
 ## 3. Typography
@@ -74,7 +77,7 @@ Rules:
 ## 5. Spacing & Layout
 
 - Tailwind's default spacing scale, used as-is.
-- The participant area breathes: one primary thing per screen (the prompt, the writing area, the forum), no dense multi-column layouts.
+- The participant area breathes: one primary thing per screen (the prompt, the writing area, the forum), no dense multi-column layouts. The desk layout (the brief beside the page) opens only on wide screens.
 - Admin/psychologist areas may be denser (tables, lists) but use the same tokens, radii, and type - one product, two tempos.
 
 ## 6. Accessibility Baseline
