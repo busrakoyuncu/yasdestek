@@ -115,13 +115,20 @@ describe('group forum', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps the questions at hand, folded away', async () => {
+  it('keeps the questions at hand: beside the posts, or folded on a phone', async () => {
     openForum('g1');
-    const strip = await screen.findByText('Yönlendirici sorular', {
+    // a wide screen shows them beside the posts...
+    const beside = await screen.findByRole('region', {
+      name: 'Yönlendirici sorular',
+    });
+    expect(
+      within(beside).getByText('Haberi nasıl aldınız?'),
+    ).toBeInTheDocument();
+    // ...a phone folds them into one line that opens
+    const strip = screen.getByText('Yönlendirici sorular', {
       selector: 'summary',
     });
     expect(strip.closest('details')).not.toHaveAttribute('open');
-    expect(screen.getByText('Haberi nasıl aldınız?')).toBeInTheDocument();
   });
 
   it("puts the reader's own response last, named as theirs", async () => {
@@ -135,7 +142,9 @@ describe('group forum', () => {
     };
     openForum('g1', [mine, post]);
     await screen.findByRole('region', { name: 'kerem' });
-    const regions = screen.getAllByRole('region');
+    const regions = screen.getAllByRole('region', {
+      name: /kerem|Sizin paylaşımınız/,
+    });
     expect(regions).toHaveLength(2);
     expect(regions[1]).toHaveAccessibleName('Sizin paylaşımınız');
     expect(
@@ -197,16 +206,28 @@ describe('group forum', () => {
     vi.mocked(api.post).mockResolvedValueOnce({});
     openForum('g1');
     const kerem = await screen.findByRole('region', { name: 'kerem' });
+    // the field waits behind a quiet button, so no empty box shows
+    expect(
+      within(kerem).queryByRole('textbox', { name: 'Yorumunuz' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      within(kerem).getByRole('button', { name: 'Yorum yaz' }),
+    );
+    const box = within(kerem).getByRole('textbox', { name: 'Yorumunuz' });
+    expect(box).toHaveFocus();
     const send = within(kerem).getByRole('button', { name: 'Yorumu gönder' });
     expect(send).toBeDisabled();
 
-    const box = within(kerem).getByRole('textbox', { name: 'Yorumunuz' });
     await userEvent.type(box, ' Yanındayım. ');
     await userEvent.click(send);
     expect(api.post).toHaveBeenCalledWith('/responses/r2/comments', {
       text: 'Yanındayım.',
     });
-    await waitFor(() => expect(box).toHaveValue(''));
+    // sent: the field folds away again
+    expect(
+      await within(kerem).findByRole('button', { name: 'Yorum yaz' }),
+    ).toBeInTheDocument();
+    expect(box).not.toBeInTheDocument();
     // fetched once on open, once more after the comment
     expect(
       vi
@@ -215,10 +236,21 @@ describe('group forum', () => {
     ).toHaveLength(2);
   });
 
+  it('invites the first comment under a post that has none', async () => {
+    openForum('g1', [{ ...post, comments: [] }]);
+    const kerem = await screen.findByRole('region', { name: 'kerem' });
+    expect(
+      within(kerem).getByRole('button', { name: 'İlk yorumu yazın' }),
+    ).toBeInTheDocument();
+  });
+
   it('sends with Enter and starts a new line with Shift and Enter', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({});
     openForum('g1');
-    const box = await screen.findByRole('textbox', { name: 'Yorumunuz' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Yorum yaz' }),
+    );
+    const box = screen.getByRole('textbox', { name: 'Yorumunuz' });
     await userEvent.type(box, 'Bir{Shift>}{Enter}{/Shift}iki');
     expect(box).toHaveValue('Bir\niki');
     expect(api.post).not.toHaveBeenCalled();
@@ -231,7 +263,10 @@ describe('group forum', () => {
   it('keeps the comment when it could not be sent', async () => {
     vi.mocked(api.post).mockRejectedValueOnce(new ApiError(0, 'NETWORK', ''));
     openForum('g1');
-    const box = await screen.findByRole('textbox', { name: 'Yorumunuz' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Yorum yaz' }),
+    );
+    const box = screen.getByRole('textbox', { name: 'Yorumunuz' });
     await userEvent.type(box, 'Yanındayım.{Enter}');
     await waitFor(() => expect(api.post).toHaveBeenCalled());
     expect(box).toHaveValue('Yanındayım.');
@@ -255,6 +290,10 @@ describe('group forum', () => {
             questions: [],
           });
         if (path === '/groups/g1/forum/m1') return Promise.resolve([post]);
+        if (path === '/groups')
+          return Promise.resolve([
+            { id: 'g1', name: 'Pazartesi grubu', members: [], modules: [] },
+          ]);
         return Promise.reject(new Error(`unexpected ${path}`));
       });
       return renderApp(
@@ -265,15 +304,15 @@ describe('group forum', () => {
       );
     };
 
-    it('reads the group without a comment box, back to the groups', async () => {
+    it('reads the group without writing comments, back to that group', async () => {
       openAsCounselor();
       const kerem = await screen.findByRole('region', { name: 'kerem' });
       expect(
-        within(kerem).queryByRole('textbox', { name: 'Yorumunuz' }),
+        within(kerem).queryByRole('button', { name: 'Yorum yaz' }),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: 'Gruplara dön' }),
-      ).toHaveAttribute('href', '/psychologist/groups');
+        await screen.findByRole('link', { name: 'Pazartesi grubu' }),
+      ).toHaveAttribute('href', '/psychologist/groups/g1');
       expect(
         screen.queryByRole('link', { name: 'Yazmaya başlayın' }),
       ).not.toBeInTheDocument();

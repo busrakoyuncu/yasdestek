@@ -407,19 +407,23 @@
     "intro": "Each module has a forum for your group. Here you can read what your group mates shared.",
     "lead": "What your group mates shared in this module. Read at your own pace.",
     "notShared": "You have not shared anything in this module yet.",
+    "shared": "You shared here",
+    "notSharedShort": "You have not shared yet",
     "write": "Start writing",
     "yours": "Your response",
     "comment": {
       "label": "Your comment",
       "placeholder": "Write a supportive comment…",
-      "send": "Send comment"
+      "send": "Send comment",
+      "open": "Write a comment",
+      "first": "Write the first comment"
     },
     "counselor": {
-      "back": "Back to groups",
       "lead": "What this group shared in this module. You can remove a comment that is not appropriate.",
       "empty": "No one in this group has shared this module yet.",
       "remove": {
         "label": "Remove the comment by {{name}}",
+        "short": "Remove",
         "title": "Remove this comment?",
         "body": "The comment is hidden from everyone in the group and “This comment was removed.” shows in its place. This cannot be undone.",
         "confirm": "Remove",

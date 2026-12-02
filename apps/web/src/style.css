@@ -53,6 +53,9 @@
 }
 
 :root {
+  /* the browser draws its own controls (audio player, scrollbars,
+     checkboxes) to match */
+  color-scheme: light;
   --background: #f3f2ec;
   --foreground: #1b2540;
   --surface: #e4e8f0;
@@ -89,6 +92,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0b1530;
   --foreground: #eef2ff;
   --surface: #14213f;

@@ -407,19 +407,23 @@
     "intro": "Jedes Modul hat ein Forum für Ihre Gruppe. Hier können Sie lesen, was Ihre Gruppenmitglieder geteilt haben.",
     "lead": "Was Ihre Gruppenmitglieder in diesem Modul geteilt haben. Lesen Sie in Ihrem Tempo.",
     "notShared": "Sie haben in diesem Modul noch nichts geteilt.",
+    "shared": "Sie haben geteilt",
+    "notSharedShort": "Noch nicht geteilt",
     "write": "Mit dem Schreiben beginnen",
     "yours": "Ihre Antwort",
     "comment": {
       "label": "Ihr Kommentar",
       "placeholder": "Schreiben Sie einen unterstützenden Kommentar…",
-      "send": "Kommentar senden"
+      "send": "Kommentar senden",
+      "open": "Kommentar schreiben",
+      "first": "Den ersten Kommentar schreiben"
     },
     "counselor": {
-      "back": "Zurück zu den Gruppen",
       "lead": "Was diese Gruppe in diesem Modul geteilt hat. Sie können einen unpassenden Kommentar entfernen.",
       "empty": "In dieser Gruppe hat dieses Modul noch niemand geteilt.",
       "remove": {
         "label": "Kommentar von {{name}} entfernen",
+        "short": "Entfernen",
         "title": "Diesen Kommentar entfernen?",
         "body": "Der Kommentar wird für alle in der Gruppe ausgeblendet, an seiner Stelle steht „Dieser Kommentar wurde entfernt.“ Das lässt sich nicht rückgängig machen.",
         "confirm": "Entfernen",

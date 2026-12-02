@@ -37,8 +37,7 @@ apps/web/src/
 │   ├── auth/             # login, password change, session query, role home and landing maps
 │   ├── pages/            # editable platform pages (general rules)
 │   ├── people/           # accounts: list, create with one-time password, activate, reset, delete
-│   ├── modules/          # participant module list/detail, text editor, audio recorder, image upload; the counselor's and admin's module list with each module's view and form at its own address
-│   ├── forum/            # group forum: posts, comments, moderation actions
+│   ├── modules/          # participant module list/detail, text editor, audio recorder, image upload; the counselor's and admin's module list with each module's view and form at its own address; the group forum (posts, comments, removing a comment) and the forum list
 │   ├── groups/           # the counselor's groups: a list, and one group at its own address with members and modules
 │   ├── messages/         # participant thread and counselor inbox
 │   └── analytics/        # admin overview of counselors, participants and progress
@@ -51,8 +50,8 @@ apps/web/src/
 
 Rules:
 
-- Features may import from `components/`, `lib/`, and `packages/shared` - not from each other. Cross-feature needs move down into `components/` or `lib/`.
-- Server data access lives next to its feature as TanStack Query hooks (e.g. `features/forum/useForumPosts.ts`).
+- Features may import from `components/`, `lib/`, and `packages/shared`. From another feature they may import only its data: query options and hooks such as `groupsQuery` or `useSession`, never its components. Shared UI moves down into `components/` or `lib/`.
+- Server data access lives next to its feature as TanStack Query hooks (e.g. `features/modules/useForum.ts`).
 - Section 13 describes what one feature folder contains and how its pieces fit.
 
 ## 3. Routing
