@@ -407,19 +407,23 @@
     "intro": "Her modülün grubunuza ait bir forumu var. Grup arkadaşlarınızın paylaştıklarını burada okuyabilirsiniz.",
     "lead": "Grup arkadaşlarınızın bu modülde paylaştıkları. Kendi hızınızda okuyun.",
     "notShared": "Bu modülde henüz bir şey paylaşmadınız.",
+    "shared": "Paylaştınız",
+    "notSharedShort": "Henüz paylaşmadınız",
     "write": "Yazmaya başlayın",
     "yours": "Sizin paylaşımınız",
     "comment": {
       "label": "Yorumunuz",
       "placeholder": "Destekleyici bir yorum yazın…",
-      "send": "Yorumu gönder"
+      "send": "Yorumu gönder",
+      "open": "Yorum yaz",
+      "first": "İlk yorumu yazın"
     },
     "counselor": {
-      "back": "Gruplara dön",
       "lead": "Bu grubun bu modülde paylaştıkları. Uygun olmayan bir yorumu kaldırabilirsiniz.",
       "empty": "Bu grupta bu modülü henüz kimse paylaşmadı.",
       "remove": {
         "label": "{{name}} adlı kişinin yorumunu kaldır",
+        "short": "Kaldır",
         "title": "Bu yorum kaldırılsın mı?",
         "body": "Yorum grubun tüm üyelerinden gizlenir, yerinde “Bu yorum kaldırıldı.” yazar. Bu işlem geri alınamaz.",
         "confirm": "Kaldır",

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
-import { modulesQuery } from './useModules';
+import { modulesQuery, progressOf } from './useModules';
 
 // "Forumlar": one forum per assigned module, in module order. On a phone this
 // is where the tab leads; on a desktop the sidebar lists the same links.
@@ -13,11 +13,9 @@ export function ForumListPage() {
   const modules = useQuery(modulesQuery);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+    <div className="flex w-full max-w-2xl flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">
-          {t('forum.listTitle')}
-        </h1>
+        <h1 className="title-page">{t('forum.listTitle')}</h1>
         <p className="text-lg leading-relaxed text-pretty text-text-secondary">
           {t('forum.intro')}
         </p>
@@ -46,15 +44,25 @@ export function ForumListPage() {
         </p>
       )}
       {modules.data && modules.data.length > 0 && (
-        <ol className="flex flex-col gap-3">
+        // rows split by thin lines that end with the text; only the hover
+        // fill reaches past it
+        <ol className="border-t border-border">
           {modules.data.map((module) => (
-            <li key={module.id}>
+            <li key={module.id} className="border-b border-border">
               <Link
                 to={`/app/forums/${module.id}`}
-                className="flex items-center gap-4 rounded-2xl border border-border px-4 py-4 outline-none transition-colors hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 md:px-5"
+                className="-mx-3 my-1 flex items-center gap-4 rounded-lg px-3 py-2.5 outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="min-w-0 flex-1 text-lg font-medium text-balance">
-                  {module.title}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-lg text-balance">{module.title}</span>
+                  {/* whether the reader's own writing is in this forum */}
+                  <span className="text-sm text-muted-foreground">
+                    {t(
+                      progressOf(module) === 'shared'
+                        ? 'forum.shared'
+                        : 'forum.notSharedShort',
+                    )}
+                  </span>
                 </span>
                 <ChevronRight
                   className="size-5 shrink-0 text-muted-foreground"

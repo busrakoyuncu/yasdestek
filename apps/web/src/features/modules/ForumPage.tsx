@@ -1,9 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { fileKind } from '@yasdestek/shared';
-import { ChevronDown, ChevronLeft, SendHorizontal, Trash2 } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  MessageSquare,
+  SendHorizontal,
+} from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { cn } from 'cn';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useSession } from '@/features/auth/useSession';
 import { errorMessage } from '@/lib/errors';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { groupsQuery } from '@/features/groups/useGroups';
 import { fileUrl } from './useFiles';
 import {
   forumQuery,
@@ -45,16 +52,20 @@ export function ForumPage() {
     enabled: groupId !== '',
   });
 
+  // A counselor came from one of their groups: back to it, by its name.
+  const groups = useQuery({ ...groupsQuery, enabled: moderate });
+  const groupName = groups.data?.find((g) => g.id === groupId)?.name;
+
   const back = (
     <Link
-      to={moderate ? '/psychologist/groups' : '/app/forums'}
+      to={moderate ? `/psychologist/groups/${groupId}` : '/app/forums'}
       className="inline-flex items-center gap-1 self-start text-sm text-text-secondary hover:text-foreground"
     >
       <ChevronLeft className="size-4" aria-hidden="true" />
-      {t(moderate ? 'forum.counselor.back' : 'forum.back')}
+      {moderate ? (groupName ?? t('nav.groups')) : t('forum.back')}
     </Link>
   );
-  const page = 'mx-auto flex w-full max-w-2xl flex-col';
+  const page = 'flex w-full max-w-2xl flex-col';
 
   if (!groupId) {
     return (
@@ -111,55 +122,80 @@ export function ForumPage() {
     </p>
   );
 
+  const questionList = (
+    <ol className="border-t border-border">
+      {module.data.questions.map((question, index) => (
+        <li
+          key={index}
+          className="flex gap-3 border-b border-border py-2.5 leading-relaxed"
+        >
+          <span className="w-5 shrink-0 text-right text-muted-foreground tabular-nums">
+            {index + 1}
+          </span>
+          <span className="text-pretty">{question}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <article className={`${page} gap-8`}>
+    <article className="flex flex-col gap-8">
       {back}
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">
-          {module.data.title}
-        </h1>
-        <p className="text-lg leading-relaxed text-pretty text-text-secondary">
-          {t(moderate ? 'forum.counselor.lead' : 'forum.lead')}
-        </p>
-      </header>
+      {/* Like a desk, as on the module page: the brief on the left stays in
+          view while the posts scroll on the right. On a phone the brief comes
+          first, its questions folded into one quiet line. */}
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:gap-16">
+        <div className="flex flex-col gap-7 xl:sticky xl:top-8 xl:self-start">
+          <header className="flex flex-col gap-4">
+            <h1 className="title-page">{module.data.title}</h1>
+            <p className="text-lg leading-relaxed text-pretty text-text-secondary">
+              {t(moderate ? 'forum.counselor.lead' : 'forum.lead')}
+            </p>
+          </header>
 
-      {module.data.questions.length > 0 && (
-        <details className="group rounded-2xl border border-border px-5">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium [&::-webkit-details-marker]:hidden">
-            {t('writing.questions')}
-            <ChevronDown
-              className="size-4 shrink-0 text-text-secondary transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
-          </summary>
-          <ol className="flex flex-col gap-3 pb-4">
-            {module.data.questions.map((question, index) => (
-              <li key={index} className="flex gap-3 leading-relaxed">
-                <span className="w-5 shrink-0 text-right font-medium text-secondary-accent tabular-nums">
-                  {index + 1}
-                </span>
-                <span className="text-pretty">{question}</span>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+          {module.data.questions.length > 0 && (
+            <>
+              <section
+                aria-labelledby="forum-questions"
+                className="hidden flex-col gap-3 xl:flex"
+              >
+                <h2 id="forum-questions" className="font-medium">
+                  {t('writing.questions')}
+                </h2>
+                {questionList}
+              </section>
+              <details className="group xl:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-y border-border text-text-secondary hover:text-foreground [&::-webkit-details-marker]:hidden">
+                  {t('writing.questions')}
+                  <ChevronDown
+                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                {questionList}
+              </details>
+            </>
+          )}
+        </div>
 
-      {others.length === 0 ? (
-        <p className="text-text-secondary">
-          {t(moderate ? 'forum.counselor.empty' : 'forum.empty')}
-        </p>
-      ) : (
-        <ol className="flex flex-col gap-10">
-          {others.map((post) => (
-            <li key={post.id}>
-              <Post post={post} forum={forumKey} />
-            </li>
-          ))}
-        </ol>
-      )}
+        <div className="flex max-w-[70ch] min-w-0 flex-col gap-12">
+          {others.length === 0 ? (
+            <p className="text-text-secondary">
+              {t(moderate ? 'forum.counselor.empty' : 'forum.empty')}
+            </p>
+          ) : (
+            <ol className="flex flex-col gap-12">
+              {others.map((post, index) => (
+                <li key={post.id}>
+                  <Post post={post} forum={forumKey} first={index === 0} />
+                </li>
+              ))}
+            </ol>
+          )}
 
-      {mine ? <Post post={mine} forum={forumKey} own /> : writeLink}
+          {mine ? <Post post={mine} forum={forumKey} own /> : writeLink}
+        </div>
+      </div>
     </article>
   );
 }
@@ -174,10 +210,13 @@ function Post({
   post,
   forum,
   own = false,
+  first = false,
 }: {
   post: ForumPost;
   forum: ForumKey;
   own?: boolean;
+  // the top of the feed: no line above it
+  first?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
@@ -193,7 +232,11 @@ function Post({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-border pt-6"
+      // a line between posts, none above the first
+      className={cn(
+        'flex flex-col gap-4',
+        !first && 'border-t border-border pt-8',
+      )}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={headingId} className="text-lg font-medium">
@@ -250,7 +293,10 @@ function Post({
               className="flex flex-col gap-4"
             >
               {post.comments.map((comment) => (
-                <li key={comment.id} className="flex flex-col gap-1">
+                <li
+                  key={comment.id}
+                  className="group/comment flex flex-col gap-1"
+                >
                   {comment.author === null ? (
                     <p className="text-sm text-text-secondary italic">
                       {t('forum.removed')}
@@ -267,17 +313,18 @@ function Post({
                           </span>
                         </p>
                         {forum.moderate && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="-my-1.5 size-8 shrink-0 rounded-full text-text-secondary"
+                          // faint until the comment is pointed at or
+                          // focused, and always on a touch screen
+                          <button
+                            type="button"
+                            className="-my-1 shrink-0 rounded-md px-1.5 py-1 text-sm text-muted-foreground outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/comment:opacity-100"
                             aria-label={t('forum.counselor.remove.label', {
                               name: comment.author.username,
                             })}
                             onClick={() => setPending(comment.id)}
                           >
-                            <Trash2 className="size-4" />
-                          </Button>
+                            {t('forum.counselor.remove.short')}
+                          </button>
                         )}
                       </div>
                       <p className="font-body leading-relaxed text-pretty whitespace-pre-line">
@@ -290,7 +337,11 @@ function Post({
             </ul>
           )}
           {!forum.moderate && (
-            <CommentForm responseId={post.id} forum={forum} />
+            <CommentForm
+              responseId={post.id}
+              forum={forum}
+              first={post.comments.length === 0}
+            />
           )}
         </div>
       )}
@@ -338,12 +389,16 @@ function Post({
 function CommentForm({
   responseId,
   forum,
+  first,
 }: {
   responseId: string;
   forum: ForumKey;
+  // no comments yet: invite the first one
+  first: boolean;
 }) {
   const { t } = useTranslation();
   const add = useAddComment(forum.groupId, forum.moduleId);
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
 
   const submit = () => {
@@ -351,9 +406,31 @@ function CommentForm({
     if (!text || add.isPending) return;
     add.mutate(
       { responseId, text },
-      { onSuccess: () => setDraft(''), onError: toastError },
+      {
+        // sent: the comment shows in its place and the field folds away
+        onSuccess: () => {
+          setDraft('');
+          setOpen(false);
+        },
+        onError: toastError,
+      },
     );
   };
+
+  // The field waits behind a quiet button, so a forum of several posts is
+  // not a stack of empty boxes.
+  if (!open) {
+    return (
+      <Button
+        variant="ghost"
+        className="-ml-2.5 h-9 self-start rounded-lg px-2.5 text-text-secondary"
+        onClick={() => setOpen(true)}
+      >
+        <MessageSquare className="size-4" aria-hidden="true" />
+        {t(first ? 'forum.comment.first' : 'forum.comment.open')}
+      </Button>
+    );
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -373,6 +450,8 @@ function CommentForm({
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
+        // opened on purpose, so the cursor is already there
+        autoFocus
         rows={1}
         maxLength={5000}
         placeholder={t('forum.comment.placeholder')}
