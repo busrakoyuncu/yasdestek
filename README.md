@@ -4,6 +4,10 @@ An online grief-support platform that digitalizes a thesis-validated grief inter
 
 The intervention behind the platform was tested in a randomized controlled study and showed significant reductions in PTSD and depression symptoms and increased meaning reconstruction. Its core mechanism - **social witnessing** - shapes the product: forums and commenting are the heart of the platform, not extras.
 
+![A participant signs in, finishes a letter, shares it with the group, comments on a group mate's letter and writes to the counselor](docs/media/demo.gif)
+
+The people and texts in the demo and the screenshots are made up.
+
 ## How it works
 
 - **Three roles, provisioned top-down:** admins create and activate psychologists; psychologists create and activate their users, organize them into small groups (~5-6), and guide them through modules. No self-registration, no emails stored.
@@ -11,6 +15,20 @@ The intervention behind the platform was tested in a randomized controlled study
 - **Responses & forums:** each user writes one response per module (text, voice recording, images), published to their group's forum where group-mates comment. Psychologists moderate; deleted comments leave a visible placeholder.
 - **Messaging:** users can privately message their psychologist ("danışman"), who replies from an inbox.
 - **Languages:** Turkish, English, and German. Installable to the phone home screen.
+
+## Screenshots
+
+| Writing a response | The group forum |
+|---|---|
+| ![A module page with its rules, guided questions and a letter saved as a draft](docs/media/module.jpg) | ![A response in the module forum with comments from group mates and the counselor](docs/media/forum.jpg) |
+
+| The counselor's participants | Analytics for the admin |
+|---|---|
+| ![Participants by group, each with their latest step](docs/media/participants.jpg) | ![One table per group showing where every participant is in each module](docs/media/analytics.jpg) |
+
+| The counselor's inbox, light theme | On a phone |
+|---|---|
+| ![A message thread between a counselor and a participant](docs/media/messages-light.jpg) | ![The modules, a forum and the messages on a phone](docs/media/phone.jpg) |
 
 ## Stack
 
